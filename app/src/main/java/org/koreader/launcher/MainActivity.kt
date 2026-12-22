@@ -43,6 +43,9 @@ class MainActivity : NativeActivity(), LuaInterface,
 
     private var isResumed = false
 
+    // An older instance is still closing: don't start Lua here
+    private var superseding = false
+
     // Path of last file imported
     private var lastImportedPath: String? = null
 
@@ -73,6 +76,9 @@ class MainActivity : NativeActivity(), LuaInterface,
         private const val MANDATORY_PERMISSIONS_ID = 1
         private const val ACTION_SAF_FILEPICKER_ID = 2
         private val BATTERY_FILTER = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+
+        // The newest instance. See onCreate().
+        private var newest: MainActivity? = null
 
         @JvmStatic
         private fun pixelFormatName(format: Int): String {
@@ -106,6 +112,15 @@ class MainActivity : NativeActivity(), LuaInterface,
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The first Home press after Potato becomes the home app starts a second instance, in a
+        // home task. One process can't run two Lua states: close the first one, which saves and
+        // ends the process (see onDestroy), and Android restarts the home app by itself.
+        superseding = newest != null
+        newest?.let {
+            Log.i(tag, "replacing an older instance")
+            it.finish()
+        }
+        newest = this
         assets = Assets()
         device = Device(this)
         timeout = Timeout()
@@ -255,6 +270,7 @@ class MainActivity : NativeActivity(), LuaInterface,
         Log.v(tag, "onDestroy()")
         unregisterReceiver(event)
         super.onDestroy()
+        if (newest === this) newest = null else kotlin.system.exitProcess(0)
     }
 
     /*---------------------------------------------------------------
@@ -269,7 +285,7 @@ class MainActivity : NativeActivity(), LuaInterface,
 
     @Suppress("unused")
     fun hasRequiredPermissions(): Boolean {
-        return hasMandatoryPermissions()
+        return !superseding && hasMandatoryPermissions()
     }
 
     /*---------------------------------------------------------------

@@ -49,7 +49,8 @@ class Wifi(private val context: Context) {
         requireReady()
         val existing = find(ssid)
         val id = if (existing != null && password == null) existing.networkId else save(ssid, password, existing)
-        if (id == -1) throw Failure("Android did not accept this network.")
+        if (id == -1) throw Failure(if (existing == null) "Android did not accept this network."
+            else "This network was saved outside Potato, so its password can't be changed here.")
         // enableNetwork(id, true) also disconnects from the current network.
         if (!manager.enableNetwork(id, true)) throw Failure("Android refused to connect to this network.")
         manager.reconnect()
@@ -58,8 +59,10 @@ class Wifi(private val context: Context) {
 
     fun forget(ssid: String): Boolean {
         requirePermission()
-        val network = find(ssid) ?: throw Failure("Only networks added in Potato can be forgotten here.")
-        if (!manager.removeNetwork(network.networkId)) throw Failure("Android refused to forget this network.")
+        val network = find(ssid) ?: throw Failure("This network is not saved.")
+        if (!manager.removeNetwork(network.networkId)) {
+            throw Failure("Android only lets Potato forget networks that were added in Potato.")
+        }
         return true
     }
 
@@ -90,7 +93,7 @@ class Wifi(private val context: Context) {
         return if (existing != null) manager.updateNetwork(config) else manager.addNetwork(config)
     }
 
-    /** For an ordinary app Android lists only the networks that app added itself. */
+    /** Includes networks saved in Android's settings: usable, but not ours to change or remove. */
     private fun find(ssid: String) = manager.configuredNetworks.orEmpty().firstOrNull { it.SSID == quote(ssid) }
 
     private fun currentSsid(): String? {
