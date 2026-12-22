@@ -3,9 +3,11 @@
 package org.koreader.launcher.device.lights
 
 import android.app.Activity
+import android.os.Build
 import android.util.Log
 import org.koreader.launcher.device.LightsInterface
 import android.content.Context
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 import java.lang.Class.forName
 import java.lang.reflect.Method
 
@@ -85,6 +87,21 @@ class OnyxAdbLightsController : LightsInterface {
 object FrontLightAdb {
     private const val TAG = "Lights"
 
+    // Onyx adds DeviceController to the framework without allowlisting it, so from
+    // Android 9 on its methods are invisible to apps unless the class is exempted.
+    // This must run before the Method lookups below, which cache their results.
+    init {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                val exempted = HiddenApiBypass.addHiddenApiExemptions(
+                    "Landroid/onyx/hardware/DeviceController;")
+                Log.i(TAG, "DeviceController hidden API exemption: $exempted")
+            } catch (e: Throwable) {
+                Log.w(TAG, "DeviceController hidden API exemption failed", e)
+            }
+        }
+    }
+
     private val flController: Class<*>? = try {
         forName("android.onyx.hardware.DeviceController")
     } catch (e: Exception) {
@@ -106,14 +123,23 @@ object FrontLightAdb {
     private val getMaxLightValueMethod: Method? = getMethod("getMaxLightValue", Integer.TYPE)
     private val checkCTMMethod: Method? = getMethod("checkCTM")
 
+    private fun call(method: Method?, vararg args: Any): Any? {
+        return try {
+            method?.invoke(flController, *args)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error calling ${method?.name}", e)
+            null
+        }
+    }
+
     private fun getMaxLightValue(lightType: Int): Int {
-        return (getMaxLightValueMethod?.invoke(flController, lightType) as? Int ?: 0).let {
+        return (call(getMaxLightValueMethod, lightType) as? Int ?: 0).let {
             if (it == 0) 100 else it
         }
     }
 
     private fun checkType(): Int {
-        return if (checkCTMMethod?.invoke(flController) as? Boolean == true) {
+        return if (call(checkCTMMethod) as? Boolean == true) {
             1
         } else {
             0
@@ -152,15 +178,11 @@ object FrontLightAdb {
     }
 
     private fun getValue(method: Method?, lightType: Int): Int {
-        return method?.invoke(flController, lightType) as? Int ?: 0
+        return call(method, lightType) as? Int ?: 0
     }
 
     private fun setValue(method: Method?, lightType: Int, value: Int) {
-        try {
-            method?.invoke(flController, lightType, value)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error setting light value", e)
-        }
+        call(method, lightType, value)
     }
 
     fun getWarmth(context: Context?): Int {
