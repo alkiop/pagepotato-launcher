@@ -16,6 +16,9 @@ class Failure(message: String) : Exception(message)
  * Reply: percent-encoded JSON, `{"value": ...}` (no value for null) or `{"error": "sentence"}`.
  */
 object SystemBridge {
+    /** Set by MainActivity on the UI thread, taken once by Lua. */
+    @Volatile var homePressed = false
+
     fun call(activity: Activity, request: String): String {
         val parts = request.split("&").map { Uri.decode(it) }
         val reply = JSONObject()
@@ -47,6 +50,7 @@ object SystemBridge {
         "secretSet" -> Secrets.set(activity, args[0], args[1])
         "secretDelete" -> Secrets.delete(activity, args[0])
         "isHome" -> SystemAccess.isHome(activity)
+        "takeHomePress" -> homePressed.also { homePressed = false }
         "requestHome" -> SystemAccess.requestHome(activity)
         "hasPermission" -> SystemAccess.hasPermission(activity, args[0])
         "requestPermission" -> SystemAccess.requestPermission(activity, args[0])

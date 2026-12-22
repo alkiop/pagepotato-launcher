@@ -223,7 +223,7 @@ class MainActivity : NativeActivity(), LuaInterface,
         Log.d(tag, "onNewIntent(): $scheme")
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) event.write(EventReceiver.HOME_PRESSED)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) SystemBridge.homePressed = true
     }
 
     /* Called on permission result */
