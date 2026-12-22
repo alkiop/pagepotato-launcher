@@ -1,6 +1,7 @@
 buildscript {
     ext.compileSdk = 30
-    ext.targetSdk = 30
+    // Android only lets apps targeting <= 28 manage Wi-Fi. See docs/system-access.md in the frontend.
+    ext.targetSdk = 28
     ext.minSdk = 18
 
     ext.gradle_plugin_version = '8.4.2'

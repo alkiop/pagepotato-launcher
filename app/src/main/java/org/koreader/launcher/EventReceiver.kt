@@ -33,7 +33,7 @@ class EventReceiver : BroadcastReceiver() {
             return filter
         }
 
-    private fun write(code: Int?) {
+    fun write(code: Int?) {
         if (code == null) {
             Log.e(tag, "Invalid code: must be a 32-bit integer")
             return
@@ -59,6 +59,8 @@ class EventReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val HOME_PRESSED = 120
+
         @JvmStatic
         private external fun nativeSendEvent(code: Int): Int
     }

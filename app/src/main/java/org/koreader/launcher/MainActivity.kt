@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import org.koreader.launcher.device.Device
 import org.koreader.launcher.dialog.LightDialog
 import org.koreader.launcher.extensions.*
+import org.margin.system.SystemBridge
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -207,6 +208,7 @@ class MainActivity : NativeActivity(), LuaInterface,
         Log.d(tag, "onNewIntent(): $scheme")
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) event.write(EventReceiver.HOME_PRESSED)
     }
 
     /* Called on permission result */
@@ -745,6 +747,10 @@ class MainActivity : NativeActivity(), LuaInterface,
         }
     }
 
+    override fun systemCall(request: String): String {
+        return SystemBridge.call(this, request)
+    }
+
     override fun startTestActivity() {
         val intent = Intent(this, TestActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
@@ -795,7 +801,7 @@ class MainActivity : NativeActivity(), LuaInterface,
 
     @Suppress("NewApi")
     private fun hasMandatoryPermissions(): Boolean {
-        return if (MainApp.isAtLeastApi(Build.VERSION_CODES.R)) {
+        return if (MainApp.isAtLeastApi(Build.VERSION_CODES.R, runtimeOnly = true)) {
             Environment.isExternalStorageManager()
         } else {
             (ContextCompat.checkSelfPermission(this,
@@ -805,7 +811,7 @@ class MainActivity : NativeActivity(), LuaInterface,
 
     @Suppress("NewApi")
     private fun requestMandatoryPermissions() {
-        if (MainApp.isAtLeastApi(Build.VERSION_CODES.R)) {
+        if (MainApp.isAtLeastApi(Build.VERSION_CODES.R, runtimeOnly = true)) {
             val intent = Intent().apply {
                 action = Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION
                 data = Uri.fromParts("package", packageName, null)

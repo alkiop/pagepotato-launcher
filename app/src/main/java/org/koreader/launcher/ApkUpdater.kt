@@ -56,9 +56,9 @@ class ApkUpdater {
         }
     }
 
-    fun install(context: Context) {
+    fun install(context: Context, path: String? = downloadPath) {
         if (MainApp.OTA_UPDATES) {
-            downloadPath?.let { apk ->
+            path?.let { apk ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     val uri = FileProvider.getUriForFile(context, MainApp.PROVIDER, File(apk))
                     @Suppress("DEPRECATION") val intent = Intent(Intent.ACTION_INSTALL_PACKAGE)

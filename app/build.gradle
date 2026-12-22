@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.koreader.launcher"
+        applicationId "xyz.thakore.potato"
         versionName versName
         minSdkVersion rootProject.ext.minSdk
         targetSdkVersion rootProject.ext.targetSdk

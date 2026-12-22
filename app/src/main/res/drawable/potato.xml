@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A potato with three eyes. Sized for an adaptive icon: artwork inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M61,29C73,28 82,37 82,49C82,58 77,62 73,69C68,77 58,82 47,80C34,78 26,69 27,58C28,49 35,46 41,40C47,34 52,30 61,29Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,41a3,3 0,1 0,6 0a3,3 0,1 0,-6 0M40,58a3,3 0,1 0,6 0a3,3 0,1 0,-6 0M59,64a3,3 0,1 0,6 0a3,3 0,1 0,-6 0" />
+</vector>
